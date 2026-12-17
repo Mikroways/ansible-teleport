@@ -27,6 +27,18 @@
       changed_when: update_teleport | bool
       notify: Reload_Teleport
 
+    # Unarchive is skipped in check mode when the source is a URL, so without
+    # this a --check does not show that the binary is going to change.
+    - name: Show the teleport version change
+      ansible.builtin.debug:
+        msg: >-
+          Teleport will change from "{{ teleport_installed_version.stdout | trim }}"
+          to version {{ teleport_version }}. Set teleport_autodetect_version to
+          false and teleport_version to the installed version to keep it.
+      when:
+        - teleport_bin.stat.exists
+        - update_teleport | bool
+
     - name: Unarchive teleport
       ansible.builtin.unarchive:
         src: "{{ teleport_url }}"

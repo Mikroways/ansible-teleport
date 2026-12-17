@@ -1,0 +1,26 @@
+---
+# Leaves the node as a previous run of the role does when it registers it: the
+# binary installed and a configuration with the token and the CA pin.
+- name: Prepare
+  hosts: all
+  remote_user: root
+  pre_tasks:
+    - name: Debian | Install python3 and refresh apt cache
+      ansible.builtin.raw: test -e /usr/bin/python3 || (apt-get -y update && apt-get install -y python3-minimal)
+      register: python3
+      changed_when: "'installed' in python3.stdout"
+      when: ansible_os_family == "Debian"
+    - name: Gather facts
+      ansible.builtin.setup:
+    - name: Debian | Refresh apt cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+      when: ansible_os_family == "Debian"
+  tasks:
+    - name: Register the node with the token
+      ansible.builtin.include_role:
+        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}"
+      vars:
+        teleport_auth_token: token-de-registro-123
+        teleport_ca_pin: "sha256:0000000000000000000000000000000000000000000000000000000000000000"

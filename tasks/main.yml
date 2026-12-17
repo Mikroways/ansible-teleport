@@ -1,5 +1,8 @@
 ---
 
+# A host that was not booted by systemd cannot run systemctl. The
+# virtualization type is not enough: in some container runtimes it is not
+# docker or containerd (the rockylinux:9 image of the CI).
 - name: Set fact is_container
   ansible.builtin.set_fact:
     is_container: true
@@ -7,6 +10,7 @@
     (ansible_virtualization_type is defined and
       (ansible_virtualization_type == "docker" or ansible_virtualization_type == "containerd")
     )
+    or (ansible_facts['service_mgr'] | default('') != 'systemd')
 
 - name: "Lookup the cloud server version if none was provided"
   ansible.builtin.include_tasks: detect_cloud_version.yml

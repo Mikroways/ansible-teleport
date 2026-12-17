@@ -1,0 +1,11 @@
+---
+# Same role, no token and no CA pin, and with the diagnostic endpoint.
+- name: Converge
+  hosts: all
+  remote_user: root
+  tasks:
+    - name: Run the role on the registered node
+      ansible.builtin.include_role:
+        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}"
+      vars:
+        teleport_diag_addr: "127.0.0.1:3000"

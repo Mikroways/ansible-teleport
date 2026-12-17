@@ -4,8 +4,12 @@ teleport:
 {% if teleport_nodename|string %}
   nodename: {{ teleport_nodename }}
 {% endif %}
+{% if teleport_auth_token | default('', true) | string | length > 0 %}
   auth_token: "{{ teleport_auth_token }}"
+{% endif %}
+{% if teleport_ca_pin | default('', true) | string | length > 0 %}
   ca_pin: "{{ teleport_ca_pin }}"
+{% endif %}
 {% if teleport_auth_server|string %}
   auth_server: {{ teleport_auth_server }}
 {% endif %}

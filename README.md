@@ -175,6 +175,16 @@ This role reloads `teleport.service` after any of the following occur:
 - Teleport configuration file is updated
 - Teleport service file is updated
 
+## Nodes that are already registered
+
+The role can run again on a node that is already registered. No token is needed.
+
+- `teleport_auth_token` and `teleport_ca_pin` are read from the existing `teleport_config_path` when the variables are empty. The role writes them back. The scenario `molecule/registered` tests this.
+- When the configuration has no token or no CA pin, the role does not write an empty `auth_token` or `ca_pin`.
+- The role writes the whole configuration file from `teleport_config_template`. Keys that are not in the template are lost. A backup is kept (`backup_teleport_config`). Run with `--check --diff` first and read the diff.
+- With `teleport_autodetect_version: true`, the role changes the installed binary to the version of the cluster, and reloads the service. In `--check` mode, the task `Show the teleport version change` shows the two versions. To keep the installed binary, set `teleport_autodetect_version: false` and `teleport_version` to the installed version.
+- To only enable the diagnostic endpoint, set `teleport_diag_addr` (for example `127.0.0.1:3000`).
+
 ## Dependencies
 
 None

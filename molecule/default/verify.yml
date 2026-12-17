@@ -17,6 +17,7 @@
         (ansible_virtualization_type is defined and
           (ansible_virtualization_type == "docker" or ansible_virtualization_type == "containerd")
         )
+        or (ansible_facts['service_mgr'] | default('') != 'systemd')
   tasks:
     - name: Get teleport config file stats
       ansible.builtin.stat:
