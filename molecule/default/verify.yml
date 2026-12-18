@@ -7,16 +7,14 @@
       - { h: 0.0.0.0, p: 3022 }
     is_container: false
   pre_tasks:
-    - name: Debug | var ansible_virtualization_type
+    - name: Debug | virtualization type
       ansible.builtin.debug:
-        var: ansible_virtualization_type
+        var: ansible_facts['virtualization_type']
     - name: Set fact is_container
       ansible.builtin.set_fact:
         is_container: true
       when: >
-        (ansible_virtualization_type is defined and
-          (ansible_virtualization_type == "docker" or ansible_virtualization_type == "containerd")
-        )
+        (ansible_facts['virtualization_type'] | default('') in ['docker', 'containerd'])
         or (ansible_facts['service_mgr'] | default('') != 'systemd')
   tasks:
     - name: Get teleport config file stats
@@ -77,12 +75,12 @@
       ansible.builtin.package:
         name: procps
         state: present
-      when: ansible_os_family == "Debian"
+      when: ansible_facts['os_family'] == "Debian"
     - name: RedHat | Ensure pgrep is present
       ansible.builtin.package:
         name: procps-ng
         state: present
-      when: ansible_os_family == "RedHat" and ansible_distribution_major_version | int >= 9
+      when: ansible_facts['os_family'] == "RedHat" and ansible_facts['distribution_major_version'] | int >= 9
     # ansible-core 2.18 needs Python >= 3.8 on the target, which on EL8 is
     # python3.11; the dnf bindings only exist for the system python3.6, so the
     # package module fails there. The dnf command does not depend on them.
@@ -90,7 +88,7 @@
       ansible.builtin.command: dnf install -y procps-ng  # noqa: command-instead-of-module
       register: el8_procps
       changed_when: "'Nothing to do' not in el8_procps.stdout"
-      when: ansible_os_family == "RedHat" and ansible_distribution_major_version | int == 8
+      when: ansible_facts['os_family'] == "RedHat" and ansible_facts['distribution_major_version'] | int == 8
     - name: Ensure process is running
       ansible.builtin.command: pgrep -u root teleport
       register: ps
