@@ -30,6 +30,9 @@ provisioner:
   config_options:
     defaults:
       verbosity: 2
+      # Facts only through ansible_facts: a top-level fact (ansible_*) is
+      # undefined, as it will be by default in ansible-core 2.24.
+      inject_facts_as_vars: false
 scenario:
   name: default
 verifier:
