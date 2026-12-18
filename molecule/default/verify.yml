@@ -9,7 +9,7 @@
   pre_tasks:
     - name: Debug | virtualization type
       ansible.builtin.debug:
-        var: ansible_facts['virtualization_type']
+        msg: "{{ ansible_facts['virtualization_type'] | default('undefined') }}"
     - name: Set fact is_container
       ansible.builtin.set_fact:
         is_container: true
